@@ -1,0 +1,1495 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#0b2a4a">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="ماسح الكتب">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230b2a4a'/%3E%3Cpath d='M14 18h16v30H14zM34 18h16v30H34z' fill='%23fff'/%3E%3Cpath d='M10 32h44' stroke='%23f5b301' stroke-width='4' stroke-linecap='round'/%3E%3C/svg%3E">
+<title>ماسح الكتب الذكي</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;900&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#eef4fa; --surface:#ffffff; --surface2:#e3edf7; --ink:#10263d; --muted:#5b7186;
+  --navy:#0b2a4a; --navy2:#123a63; --cyan:#0899c9; --cyan-d:#067aa3; --gold:#f5b301;
+  --danger:#d64545; --ok:#1d9e6c; --line:#cfdeec; --shadow:0 6px 22px rgba(11,42,74,.13);
+}
+@media (prefers-color-scheme:dark){
+  :root{ --bg:#07182b; --surface:#0e2a47; --surface2:#123453; --ink:#eaf3fb; --muted:#9db8cf;
+    --line:#1e4568; --shadow:0 6px 22px rgba(0,0,0,.4); }
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;font-family:"Cairo","Segoe UI",Tahoma,system-ui,sans-serif;background:var(--bg);color:var(--ink);
+  padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px));}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer;border:0;border-radius:14px;min-height:44px;padding:.55rem 1rem;font-weight:700;
+  background:var(--surface2);color:var(--ink);transition:transform .08s,background .15s}
+button:active{transform:scale(.97)}
+button:disabled{opacity:.5;cursor:wait}
+:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.wrap{max-width:980px;margin:0 auto;padding:0 14px 40px}
+
+/* Header */
+header{background:linear-gradient(135deg,var(--navy),var(--navy2) 60%,#0d4a6e);color:#fff;
+  padding:calc(18px + env(safe-area-inset-top,0px)) 16px 20px;border-radius:0 0 26px 26px;box-shadow:var(--shadow)}
+header .inner{max-width:980px;margin:0 auto;display:flex;gap:14px;align-items:center}
+.logo{flex:0 0 auto;width:58px;height:58px;border-radius:16px;background:rgba(255,255,255,.1);
+  display:grid;place-items:center;border:1px solid rgba(255,255,255,.25)}
+h1{margin:0;font-size:1.55rem;font-weight:900;line-height:1.2}
+header p{margin:.25rem 0 0;color:#bcd9ef;font-size:.92rem}
+.scanline{height:4px;border-radius:4px;background:linear-gradient(90deg,transparent,var(--gold),transparent);margin-top:14px}
+
+/* Panels & controls */
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:20px;padding:16px;margin-top:16px;box-shadow:var(--shadow)}
+.panel h2{margin:0 0 10px;font-size:1.05rem;font-weight:900}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.grow{flex:1 1 180px}
+label.flabel{display:block;font-size:.85rem;font-weight:700;color:var(--muted);margin-bottom:5px}
+input[type=text]{width:100%;min-height:46px;border:1.5px solid var(--line);border-radius:13px;
+  padding:.5rem .8rem;background:var(--bg);color:var(--ink)}
+.big-actions{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:14px}
+.btn-cam{background:linear-gradient(135deg,var(--cyan),var(--cyan-d));color:#fff;font-size:1.08rem;min-height:62px;border-radius:18px}
+.btn-imp{background:linear-gradient(135deg,#ffc61a,var(--gold));color:#3a2a00;font-size:1.08rem;min-height:62px;border-radius:18px}
+.btn-primary{background:var(--cyan);color:#fff}
+.btn-gold{background:var(--gold);color:#3a2a00}
+.btn-danger{background:var(--danger);color:#fff}
+.hint{color:var(--muted);font-size:.86rem;margin:.6rem 0 0;line-height:1.7}
+
+/* Folder chips */
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin-top:6px}
+.chip{min-height:40px;border-radius:999px;padding:.35rem .95rem;background:var(--surface2);font-weight:700;font-size:.92rem}
+.chip.on{background:var(--navy);color:#fff}
+@media (prefers-color-scheme:dark){.chip.on{background:var(--gold);color:#3a2a00}}
+.chip .n{opacity:.75;font-size:.82em}
+
+/* Grid */
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:14px;margin-top:14px}
+@media (max-width:430px){.grid{grid-template-columns:repeat(2,1fr)}}
+.card{background:var(--surface);border:2px solid var(--line);border-radius:18px;overflow:hidden;box-shadow:var(--shadow)}
+.card.sel{border-color:var(--gold)}
+.thumb{position:relative;display:block;width:100%;padding:0;border-radius:0;background:#dfe9f2;min-height:0}
+.thumb img{display:block;width:100%;height:190px;object-fit:cover}
+.pageno{position:absolute;bottom:8px;inset-inline-start:8px;background:rgba(11,42,74,.85);color:#fff;
+  font-size:.78rem;font-weight:800;border-radius:999px;padding:.1rem .6rem}
+.check{position:absolute;top:8px;inset-inline-start:8px;width:38px;height:38px;border-radius:50%;
+  background:rgba(255,255,255,.92);color:var(--navy);display:grid;place-items:center;font-weight:900;
+  border:2px solid var(--line);padding:0;min-height:38px}
+.card.sel .check{background:var(--gold);border-color:var(--gold)}
+.card .meta{padding:9px 11px 4px;font-size:.82rem;color:var(--muted);line-height:1.55}
+.card .meta b{color:var(--ink)}
+.card .tools{display:flex;gap:6px;padding:6px 9px 11px}
+.card .tools button{flex:1;min-height:40px;padding:.25rem .2rem;font-size:.85rem;border-radius:11px}
+.card .tools .del{color:var(--danger)}
+.card .tools .del.arm{background:var(--danger);color:#fff}
+.empty{text-align:center;padding:38px 18px;color:var(--muted);line-height:1.9}
+.empty .big{font-size:1.15rem;font-weight:900;color:var(--ink)}
+
+/* Status toast */
+#status{position:fixed;inset-inline:14px;bottom:calc(14px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
+  max-width:640px;margin:0 auto;background:var(--navy);color:#fff;border-radius:16px;padding:.8rem 1.1rem;
+  font-weight:700;box-shadow:0 10px 30px rgba(0,0,0,.35);opacity:0;pointer-events:none;transform:translateY(12px);
+  transition:opacity .25s,transform .25s;z-index:80;text-align:center;line-height:1.6}
+#status.show{opacity:1;transform:none;pointer-events:auto;cursor:pointer}
+#status.err{background:#8f2626}
+
+/* Editor */
+#editor{position:fixed;inset:0;background:var(--bg);z-index:60;overflow-y:auto;display:none;
+  padding-bottom:calc(24px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+#editor.open{display:block}
+.ed-head{position:sticky;top:0;z-index:5;background:var(--navy);color:#fff;display:flex;align-items:center;gap:10px;
+  padding:calc(10px + env(safe-area-inset-top,0px)) 14px 10px}
+.ed-head h2{margin:0;font-size:1.05rem;font-weight:900;flex:1}
+.ed-head button{min-height:44px}
+.stage{position:relative;max-width:760px;margin:16px auto 0;background:#fff;border-radius:14px;overflow:hidden;
+  box-shadow:var(--shadow);touch-action:none}
+.stage canvas.main{display:block;width:100%;height:auto}
+#brushCanvas{position:absolute;inset:0;width:100%;height:100%;display:none;touch-action:none;cursor:crosshair}
+#cornerLayer{position:absolute;inset:0;display:none;touch-action:none}
+#cornerLayer svg{position:absolute;inset:0;width:100%;height:100%}
+.handle{position:absolute;width:44px;height:44px;margin:-22px 0 0 -22px;border-radius:50%;
+  background:rgba(245,179,1,.28);border:3px solid var(--gold);padding:0;min-height:44px;touch-action:none}
+.handle::after{content:"";position:absolute;inset:15px;border-radius:50%;background:var(--gold)}
+.ed-body{max-width:760px;margin:0 auto;padding:0 14px}
+.toolgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(118px,1fr));gap:9px;margin-top:12px}
+.toolgrid button{min-height:52px;font-size:.95rem;line-height:1.35}
+.toolgrid button.on{background:var(--gold);color:#3a2a00}
+.flatten-box{margin-top:14px;background:linear-gradient(135deg,var(--navy),var(--navy2));border-radius:18px;
+  padding:14px;color:#fff;box-shadow:var(--shadow)}
+#flattenBtn{background:var(--gold);color:#3a2a00;font-size:1.12rem;font-weight:900;min-height:60px;border-radius:16px}
+#perspBtn{background:rgba(255,255,255,.14);color:#fff;border:1.5px solid rgba(255,255,255,.45);min-height:60px;border-radius:16px}
+#perspBtn.on{background:#fff;color:var(--navy)}
+.flatten-box p{margin:.65rem 0 0;color:#cfe5f5;font-size:.88rem;line-height:1.75}
+/* Save sheet (iOS fallback when file sharing is unavailable) */
+#saveSheet{position:fixed;inset:0;z-index:90;background:rgba(4,20,36,.62);display:grid;place-items:center;padding:18px}
+#saveSheet[hidden]{display:none}
+.sheet-card{background:var(--surface);color:var(--ink);border-radius:22px;padding:20px;max-width:440px;width:100%;
+  box-shadow:0 18px 50px rgba(0,0,0,.4);text-align:center}
+.sheet-card h2{margin:0 0 8px;font-size:1.15rem;font-weight:900}
+.sheet-card p{margin:.4rem 0;color:var(--muted);line-height:1.8}
+.sheet-file{font-weight:800;color:var(--ink)!important;word-break:break-word;background:var(--surface2);
+  border-radius:12px;padding:.6rem .8rem}
+.sheet-btn{display:block;background:var(--cyan);color:#fff;text-decoration:none;font-weight:900;font-size:1.05rem;
+  border-radius:16px;padding:1rem;margin:14px 0 10px;min-height:56px}
+.sheet-card button{width:100%}
+.subbar{display:none;gap:10px;flex-wrap:wrap;align-items:center;margin-top:12px;background:var(--surface);
+  border:1px solid var(--line);border-radius:16px;padding:12px}
+.subbar.show{display:flex}
+.subbar label{font-weight:700;font-size:.9rem}
+input[type=range]{flex:1;min-width:110px;min-height:36px;accent-color:var(--cyan)}
+input[type=color]{width:52px;height:44px;border:1.5px solid var(--line);border-radius:12px;background:var(--surface);padding:3px}
+textarea{width:100%;min-height:150px;border:1.5px solid var(--line);border-radius:14px;padding:.8rem;
+  background:var(--surface);color:var(--ink);line-height:1.9;resize:vertical}
+details.panel summary{cursor:pointer;font-weight:900;min-height:40px;display:flex;align-items:center}
+details.panel ul{margin:.5rem 0 0;padding-inline-start:1.2rem;line-height:2;color:var(--muted)}
+details.panel b{color:var(--ink)}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="inner">
+    <div class="logo" aria-hidden="true">
+      <svg width="36" height="36" viewBox="0 0 64 64"><path d="M12 14h18v36H12zM34 14h18v36H34z" fill="#fff"/><path d="M18 22h6M18 29h6M40 22h6M40 29h6" stroke="#0b2a4a" stroke-width="3" stroke-linecap="round"/><path d="M6 32h52" stroke="#f5b301" stroke-width="4" stroke-linecap="round"/></svg>
+    </div>
+    <div>
+      <h1>ماسح الكتب الذكي</h1>
+      <p>صوّر صفحات الكتب والدروس، حسّنها، استخرج نصّها، وصدّرها PDF — كل ذلك من هاتفك.</p>
+    </div>
+  </div>
+  <div class="scanline" aria-hidden="true"></div>
+</header>
+
+<main class="wrap">
+
+  <section class="panel" aria-label="مسح جديد">
+    <div class="row">
+      <div class="grow">
+        <label class="flabel" for="folderInput">اسم المجلد للصفحات الجديدة</label>
+        <input type="text" id="folderInput" list="folderList" placeholder="مثال: دروس الرياضيات" autocomplete="off">
+        <datalist id="folderList"></datalist>
+      </div>
+    </div>
+    <div class="big-actions">
+      <button class="btn-cam" id="camBtn" type="button">تصوير صفحة</button>
+      <button class="btn-imp" id="impBtn" type="button">استيراد صور</button>
+    </div>
+    <input type="file" id="camInput" accept="image/*,.heic,.heif" capture="environment" hidden>
+    <input type="file" id="fileInput" accept="image/*,.heic,.heif,.jpg,.jpeg,.png,.webp,.gif,.bmp,.tif,.tiff,.avif" multiple hidden>
+    <p class="hint">نصيحة: ضع الكتاب على سطح مستوٍ بإضاءة جيدة، وصوّر من الأعلى مباشرة. الصفحات تُحفظ على هذا الجهاز فقط.</p>
+  </section>
+
+  <section class="panel" aria-label="الصفحات">
+    <h2 id="pagesTitle">صفحاتي</h2>
+    <div class="chips" id="chips" role="group" aria-label="تصفية حسب المجلد"></div>
+    <div class="row" style="margin-top:12px">
+      <button id="selAllBtn" type="button">تحديد المعروض</button>
+      <button id="selNoneBtn" type="button">إلغاء التحديد</button>
+      <span class="hint" id="selInfo" style="margin:0"></span>
+    </div>
+    <div id="grid" class="grid"></div>
+    <div id="empty" class="empty" hidden>
+      <div class="big">لا توجد صفحات بعد</div>
+      اضغط «تصوير صفحة» لالتقاط أول صفحة من كتاب أو درس،<br>أو «استيراد صور» لاختيار صور موجودة في هاتفك.
+    </div>
+    <div class="row" style="margin-top:16px">
+      <button class="btn-primary grow" id="pdfVisibleBtn" type="button">تصدير المعروض PDF</button>
+      <button class="btn-gold grow" id="pdfSelBtn" type="button">تصدير المحدّد PDF</button>
+    </div>
+    <p class="hint">ملف PDF بلا علامة مائية، بترتيب الصفحات الظاهر هنا. على الآيفون: بعد ضغط «تصدير PDF» اختر «حفظ في الملفات» من قائمة المشاركة لحفظ الملف على جهازك. ولتسطيح صفحة مائلة: افتحها ثم اضغط «تسطيح الصفحة تلقائياً».</p>
+  </section>
+
+  <details class="panel">
+    <summary>تثبيت التطبيق على الآيفون</summary>
+    <ul>
+      <li>افتح هذه الصفحة في متصفح <b>Safari</b>.</li>
+      <li>اضغط زر <b>المشاركة</b> (المربع مع السهم) أسفل الشاشة.</li>
+      <li>اختر <b>«إضافة إلى الشاشة الرئيسية»</b> ثم «إضافة».</li>
+      <li>ستظهر أيقونة «ماسح الكتب» على شاشتك وتعمل كتطبيق.</li>
+      <li>استخراج النص (OCR) يحتاج اتصالاً بالإنترنت في أول مرة فقط لتحميل محرّك التعرف على الحروف.</li>
+    </ul>
+  </details>
+
+  <details class="panel">
+    <summary>ما يستطيع هذا الماسح فعله — وحدوده</summary>
+    <ul>
+      <li><b>يعمل كاملاً:</b> التصوير والاستيراد، المجلدات، التحسين، الأبيض والأسود، التدوير، تقسيم الصفحتين (اليمنى أولاً للكتب العربية)، استخراج النص بالعربية والفرنسية والإنجليزية، القراءة الصوتية، والتصدير PDF وJPG وWord وTXT.</li>
+      <li><b>تقريبي:</b> «تسطيح الصفحة تلقائياً» يكتشف أركان الصفحة ويصحّح منظورها ويقصّ الخلفية حولها، ويمكنك تعديل الزوايا يدوياً إن أخطأ الاكتشاف. هذا تسطيح للمنظور، ولا يزيل تماماً انحناء الورق قرب كعب الكتاب كما تفعل نماذج الذكاء الاصطناعي في التطبيقات الأصلية. وإخفاء الأصابع يتم بالممحاة اليدوية.</li>
+      <li><b>غير ممكن في نسخة الويب:</b> الالتقاط التلقائي المستمر عند تقليب الصفحات؛ صوّر كل صفحة بضغطة واحدة.</li>
+    </ul>
+  </details>
+
+</main>
+
+<!-- Editor -->
+<div id="editor" role="dialog" aria-modal="true" aria-label="محرر الصفحة">
+  <div class="ed-head">
+    <h2 id="edTitle">تحرير الصفحة</h2>
+    <button id="edRestore" type="button">استرجاع الأصل</button>
+    <button id="edClose" type="button">إغلاق دون حفظ</button>
+    <button id="edSave" class="btn-gold" type="button">حفظ</button>
+  </div>
+  <div class="ed-body">
+    <div class="stage" id="stage">
+      <canvas class="main" id="edCanvas"></canvas>
+      <canvas id="brushCanvas"></canvas>
+      <div id="cornerLayer">
+        <svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
+          <polygon id="cornerPoly" fill="rgba(8,153,201,.18)" stroke="#f5b301" stroke-width="0.7"></polygon>
+        </svg>
+      </div>
+    </div>
+
+    <div class="flatten-box">
+      <div class="row">
+        <button class="grow" id="flattenBtn" type="button">تسطيح الصفحة تلقائياً</button>
+        <button class="grow" id="perspBtn" type="button">ضبط الزوايا يدوياً</button>
+      </div>
+      <p>يكتشف التطبيق أركان الصفحة، يصحّح ميلانها ومنظورها، يقصّ الخلفية حولها، ثم يحسّنها ويحفظها — فتظهر مسطّحة في ملف PDF. إن لم يتأكد من الأركان سيعرضها لك لتعديلها يدوياً. ملاحظة: هذا تسطيح للمنظور، ولا يزيل تماماً انحناء الورق قرب كعب الكتاب.</p>
+    </div>
+
+    <div class="toolgrid" role="group" aria-label="أدوات التحسين">
+      <button type="button" data-tool="enhance">تحسين تلقائي</button>
+      <button type="button" data-tool="gray">رمادي</button>
+      <button type="button" data-tool="bw">أبيض وأسود</button>
+      <button type="button" data-tool="sharpen">زيادة الحدّة</button>
+      <button type="button" data-tool="rotate">تدوير ٩٠°</button>
+      <button type="button" data-tool="split">تقسيم صفحتين</button>
+      <button type="button" data-tool="eraser" id="eraserBtn">ممحاة الأصابع</button>
+      <button type="button" data-tool="pen" id="penBtn">قلم / توقيع</button>
+      <button type="button" data-tool="jpg">حفظ JPG</button>
+    </div>
+
+    <div class="subbar" id="perspBar">
+      <span class="hint" style="margin:0">اسحب الزوايا الذهبية الأربع إلى أركان الصفحة الحقيقية، ثم طبّق التسطيح.</span>
+      <button class="btn-primary" id="perspApply" type="button">تطبيق التسطيح</button>
+      <button id="perspCancel" type="button">إلغاء</button>
+    </div>
+
+    <div class="subbar" id="brushBar">
+      <label for="brushSize">حجم الفرشاة</label>
+      <input type="range" id="brushSize" min="6" max="90" value="34">
+      <label for="penColor" id="penColorLabel">اللون</label>
+      <input type="color" id="penColor" value="#0b2a4a">
+      <button class="btn-primary" id="brushApply" type="button">تطبيق الرسم</button>
+      <button id="brushClear" type="button">مسح الرسم</button>
+      <button id="brushCancel" type="button">إلغاء</button>
+    </div>
+
+    <section class="panel" aria-label="استخراج النص">
+      <h2>استخراج النص من الصفحة</h2>
+      <div class="row">
+        <button class="btn-primary grow" id="ocrBtn" type="button">استخراج النص (عربي / فرنسي / إنجليزي)</button>
+      </div>
+      <p class="hint" id="ocrHint">يحتاج إنترنت في أول مرة. للحصول على أفضل نتيجة: طبّق «تحسين تلقائي» أو «أبيض وأسود» أولاً ثم احفظ.</p>
+      <label class="flabel" for="ocrText" style="margin-top:10px">النص المستخرج — يمكنك تعديله</label>
+      <textarea id="ocrText" placeholder="سيظهر النص المستخرج هنا…"></textarea>
+      <div class="row" style="margin-top:10px">
+        <button id="copyBtn" type="button">نسخ النص</button>
+        <button id="txtBtn" type="button">تنزيل TXT</button>
+        <button id="docBtn" type="button">تنزيل Word</button>
+        <button id="speakBtn" type="button">قراءة صوتية</button>
+        <button id="stopSpeakBtn" type="button">إيقاف القراءة</button>
+      </div>
+    </section>
+  </div>
+</div>
+
+<!-- iOS save fallback: a real link the user taps when file sharing is unavailable -->
+<div id="saveSheet" hidden role="dialog" aria-modal="true" aria-label="حفظ الملف">
+  <div class="sheet-card">
+    <h2>حفظ الملف على الآيفون</h2>
+    <p>اضغط الزر التالي لفتح الملف، ثم اضغط زر <b>المشاركة</b> واختر <b>«حفظ في الملفات»</b> لحفظه على جهازك.</p>
+    <p class="sheet-file" id="saveSheetName"></p>
+    <a class="sheet-btn" id="saveSheetLink" href="#" download target="_blank" rel="noopener">فتح / حفظ الملف</a>
+    <button id="saveSheetClose" type="button">إغلاق</button>
+  </div>
+</div>
+
+<div id="status" role="status" aria-live="polite"></div>
+<script>
+"use strict";
+var $=function(id){return document.getElementById(id)};
+var pages=[];            // {id,folder,dataUrl,w,h,ocr,created,order}
+var filter="__all__";
+var selected={};
+var statusTimer=null;
+function toast(msg,isErr,sticky){
+  var s=$("status"); s.textContent=msg; s.className="show"+(isErr?" err":"");
+  clearTimeout(statusTimer);
+  // Explanations stay long enough to read; tap the toast to dismiss it.
+  if(!sticky) statusTimer=setTimeout(function(){s.className=""},
+    isErr?14000:Math.max(3800,Math.min(10000,msg.length*75)));
+}
+$("status").onclick=function(){clearTimeout(statusTimer);this.className=""};
+function uid(){return Date.now().toString(36)+Math.random().toString(36).slice(2,9)}
+function esc(t){return String(t).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
+/* Downloads (PDF, JPG, TXT, Word) — three paths, in order:
+   1. Android app (WebView): blob-URL anchor downloads do not work there, so
+      when the native AndroidBridge is present the file is handed to it as
+      base64 for saving to the device Downloads folder.
+   2. iPhone/iPad (Safari and the installed PWA): iOS ignores the anchor
+      `download` attribute for blob URLs and merely opens the blob — the user
+      sees a "link", not a saveable file. The saveable-file path on iOS is
+      the Web Share API with a real File: the share sheet offers
+      "Save to Files". navigator.share must be called synchronously inside
+      the tap handler, so nothing async may precede it on this path.
+      If file sharing is unavailable (older iOS / in-app webview) or fails,
+      an in-page save sheet shows a real link to tap, then share → save.
+   3. Everywhere else: the classic blob-URL anchor download.
+   download() always resolves to a status string:
+   "bridge" | "shared" | "cancelled" | "sheet" | "downloaded" | "failed". */
+function blobToBase64(blob){
+  function fromBuffer(buf){
+    var bytes=new Uint8Array(buf),parts=[],CHUNK=32766; // multiple of 3: no mid-string padding
+    for(var i=0;i<bytes.length;i+=CHUNK){
+      var slice=bytes.subarray(i,Math.min(i+CHUNK,bytes.length)),bin="";
+      for(var j=0;j<slice.length;j+=8192)
+        bin+=String.fromCharCode.apply(null,slice.subarray(j,Math.min(j+8192,slice.length)));
+      parts.push(btoa(bin));
+    }
+    return parts.join("");
+  }
+  if(blob.arrayBuffer)return blob.arrayBuffer().then(fromBuffer);
+  return new Promise(function(res,rej){
+    var r=new FileReader();
+    r.onload=function(){try{res(fromBuffer(r.result))}catch(e){rej(e)}};
+    r.onerror=function(){rej(r.error||new Error("read"))};
+    r.readAsArrayBuffer(blob);
+  });
+}
+function mimeFor(name,blob){
+  if(blob.type)return blob.type;
+  var ext=(/\.([a-z0-9]+)$/i.exec(name||"")||[])[1];
+  return {pdf:"application/pdf",jpg:"image/jpeg",jpeg:"image/jpeg",
+    txt:"text/plain;charset=utf-8",doc:"application/msword"}[(ext||"").toLowerCase()]
+    ||"application/octet-stream";
+}
+function safeFileName(name){
+  var clean=String(name||"ملف").replace(/[\\\/:*?"<>|\u0000-\u001f]/g,"-")
+    .replace(/\s+/g," ").trim().replace(/^\.+|\.+$/g,"");
+  if(!clean)clean="ملف";
+  if(clean.length>90){
+    var dot=clean.lastIndexOf("."),ext=dot>0?clean.slice(dot):"";
+    clean=clean.slice(0,90-ext.length).trim()+ext;
+  }
+  return clean;
+}
+/*__PURE_DOWNLOAD_START__*/
+function isIOSDevice(){
+  var ua=navigator.userAgent||"";
+  return /iPhone|iPad|iPod/.test(ua)
+    ||((navigator.platform==="MacIntel"||/Macintosh/.test(ua))
+       &&(navigator.maxTouchPoints||0)>1); // iPad reporting a desktop UA
+}
+function canShareFile(file){
+  try{
+    return !!(navigator.share&&navigator.canShare
+      &&navigator.canShare({files:[file]}));
+  }catch(e){return false}
+}
+function chooseDownloadMethod(file){
+  if(window.AndroidBridge&&typeof window.AndroidBridge.saveBase64==="function")
+    return "bridge";
+  if(isIOSDevice())return canShareFile(file)?"share":"sheet";
+  return "anchor";
+}
+function shareFile(file){
+  // Resolves "shared", "cancelled" (user dismissed the sheet — not an
+  // error), or "failed" (caller falls back to the save sheet).
+  return navigator.share({files:[file]}).then(function(){return "shared"})
+    .catch(function(err){
+      return err&&err.name==="AbortError"?"cancelled":"failed";
+    });
+}
+/*__PURE_DOWNLOAD_END__*/
+function makeFile(blob,name){
+  try{
+    return new File([blob],name,{type:mimeFor(name,blob),lastModified:Date.now()});
+  }catch(e){
+    try{blob.name=name}catch(e2){}
+    return blob;
+  }
+}
+var currentSaveUrl=null;
+function showSaveSheet(blob,name){
+  if(currentSaveUrl)URL.revokeObjectURL(currentSaveUrl);
+  currentSaveUrl=URL.createObjectURL(blob);
+  var link=$("saveSheetLink");
+  link.href=currentSaveUrl; link.download=name;
+  $("saveSheetName").textContent=name;
+  $("saveSheet").hidden=false;
+  link.focus();
+  return "sheet";
+}
+$("saveSheetClose").onclick=function(){
+  $("saveSheet").hidden=true;
+  if(currentSaveUrl){URL.revokeObjectURL(currentSaveUrl);currentSaveUrl=null}
+};
+function reportDownload(status,readyMsg){
+  if(status==="shared")
+    toast(readyMsg+" — إذا اخترت «حفظ في الملفات» ستجده في تطبيق «الملفات».");
+  else if(status==="cancelled")
+    toast("أُلغي الحفظ — لم يُحفظ الملف بعد.");
+  else if(status==="downloaded"||status==="bridge")
+    toast(readyMsg+" — حُفظ على الجهاز.");
+  // "sheet": the save sheet itself explains the next step.
+  // "failed": an error toast was already shown.
+}
+function download(blob,name){
+  name=safeFileName(name);
+  var file=makeFile(blob,name);
+  var method=chooseDownloadMethod(file);
+  if(method==="bridge"){
+    return blobToBase64(blob).then(function(base64){
+      window.AndroidBridge.saveBase64(name,mimeFor(name,blob),base64);
+      return "bridge";
+    }).catch(function(){
+      toast("تعذّر حفظ الملف على الجهاز. حاول مجدداً.",true);
+      return "failed";
+    });
+  }
+  if(method==="share"){
+    // Synchronous up to navigator.share: keeps the tap's user activation.
+    return shareFile(file).then(function(status){
+      return status==="failed"?showSaveSheet(blob,name):status;
+    });
+  }
+  if(method==="sheet")return Promise.resolve(showSaveSheet(blob,name));
+  try{
+    var a=document.createElement("a"); a.href=URL.createObjectURL(blob); a.download=name;
+    document.body.appendChild(a); a.click();
+    setTimeout(function(){URL.revokeObjectURL(a.href);a.remove()},800);
+    return Promise.resolve("downloaded");
+  }catch(e){
+    toast("تعذّر تنزيل الملف. حاول مجدداً.",true);
+    return Promise.resolve("failed");
+  }
+}
+function dataUrlToBlob(d){var p=d.split(","),b=atob(p[1]),u=new Uint8Array(b.length);
+  for(var i=0;i<b.length;i++)u[i]=b.charCodeAt(i); return new Blob([u],{type:"image/jpeg"})}
+
+/* ---------- IndexedDB storage (on this device) ---------- */
+var dbPromise=new Promise(function(res,rej){
+  if(!window.indexedDB){rej(new Error("no-idb"));return}
+  var r=indexedDB.open("bookScannerDB",1);
+  r.onupgradeneeded=function(){r.result.createObjectStore("pages",{keyPath:"id"})};
+  r.onsuccess=function(){res(r.result)};
+  r.onerror=function(){rej(r.error)};
+});
+function idb(op,arg){
+  return dbPromise.then(function(db){return new Promise(function(res,rej){
+    var tx=db.transaction("pages",op==="getAll"?"readonly":"readwrite");
+    var st=tx.objectStore("pages"); var req;
+    if(op==="getAll")req=st.getAll(); else if(op==="put")req=st.put(arg); else req=st.delete(arg);
+    req.onsuccess=function(){res(req.result)}; req.onerror=function(){rej(req.error)};
+  })});
+}
+function persist(p){return idb("put",p).then(function(){return true}).catch(function(){
+  toast("تعذّر الحفظ على الجهاز — قد تكون مساحة التخزين ممتلئة.",true);return false})}
+
+/* ---------- Import / capture ----------
+   iOS does not always hand over a clean image/* type: HEIC/HEIF photos and
+   files picked inside an in-app preview (WhatsApp, Files) can arrive with an
+   empty or non-standard MIME type. So never reject on file.type alone:
+   sniff the real format from the file bytes, re-wrap the blob with the
+   correct type, then try several decoders before giving up. */
+function loadImage(src){return new Promise(function(res,rej){
+  var im=new Image(); im.onload=function(){res(im)}; im.onerror=rej; im.src=src})}
+function withTimeout(promise,ms){
+  return Promise.race([promise,new Promise(function(_,rej){
+    setTimeout(function(){rej(new Error("timeout"))},ms)})]);
+}
+var EXT_TYPES={jpg:"image/jpeg",jpeg:"image/jpeg",png:"image/png",gif:"image/gif",
+  webp:"image/webp",bmp:"image/bmp",heic:"image/heic",heif:"image/heif",
+  avif:"image/avif",tif:"image/tiff",tiff:"image/tiff",svg:"image/svg+xml"};
+function sniffType(file){
+  function fromName(){
+    var m=/\.([a-z0-9]+)$/i.exec(file.name||"");
+    return (m&&EXT_TYPES[m[1].toLowerCase()])||"";
+  }
+  function readHead(){
+    if(file.slice(0,16).arrayBuffer)return file.slice(0,16).arrayBuffer();
+    return new Promise(function(res,rej){
+      var r=new FileReader();
+      r.onload=function(){res(r.result)}; r.onerror=rej;
+      r.readAsArrayBuffer(file.slice(0,16));
+    });
+  }
+  return withTimeout(readHead(),8000).then(function(buf){
+    var b=new Uint8Array(buf);
+    function ascii(from,len){var s="";for(var i=0;i<len;i++)s+=String.fromCharCode(b[from+i]||0);return s}
+    if(b[0]===0xFF&&b[1]===0xD8)return "image/jpeg";
+    if(b[0]===0x89&&ascii(1,3)==="PNG")return "image/png";
+    if(ascii(0,3)==="GIF")return "image/gif";
+    if(ascii(0,4)==="RIFF"&&ascii(8,4)==="WEBP")return "image/webp";
+    if(ascii(0,2)==="BM")return "image/bmp";
+    if((b[0]===0x49&&b[1]===0x49&&b[2]===0x2A)||(b[0]===0x4D&&b[1]===0x4D&&b[2]===0x00))return "image/tiff";
+    if(ascii(4,4)==="ftyp"){
+      var brand=ascii(8,4);
+      if(/^(heic|heix|hevc|hevx|heim|heis|hevm|hevs|mif1|mif2|msf1)$/.test(brand))return "image/heic";
+      if(brand==="avif"||brand==="avis")return "image/avif";
+    }
+    return fromName();
+  }).catch(function(){return fromName()});
+}
+function decodeViaBitmap(blob){
+  if(!window.createImageBitmap)return Promise.reject(new Error("no-bitmap"));
+  return withTimeout(Promise.resolve().then(function(){
+      return createImageBitmap(blob,{imageOrientation:"from-image"})}),20000)
+    .catch(function(){return withTimeout(Promise.resolve().then(function(){
+      return createImageBitmap(blob)}),20000)});
+}
+function decodeViaObjectUrl(blob){
+  var url=URL.createObjectURL(blob);
+  return withTimeout(loadImage(url),20000).then(function(img){
+    // Keep the URL alive until the caller has drawn the image.
+    img.__revoke=function(){URL.revokeObjectURL(url)};
+    return img;
+  },function(err){URL.revokeObjectURL(url);throw err});
+}
+function decodeViaDataUrl(blob,knownType){
+  return withTimeout(new Promise(function(res,rej){
+    var r=new FileReader();
+    r.onload=function(){res(r.result)}; r.onerror=function(){rej(r.error||new Error("read"))};
+    r.readAsDataURL(blob);
+  }),30000).then(function(dataUrl){
+    // FileReader echoes the (possibly empty/wrong) blob type; fix it.
+    if(knownType)dataUrl=dataUrl.replace(/^data:[^;,]*/,"data:"+knownType);
+    return withTimeout(loadImage(dataUrl),20000);
+  });
+}
+/* Last resort for HEIC/HEIF the browser itself cannot decode (e.g. an older
+   in-app webview): lazily load a HEIC converter from CDN and decode its JPEG.
+   Only fetched when a HEIC file has already failed every native decoder. */
+var heicLibLoading=null;
+function decodeHeicViaConverter(blob){
+  if(!window.heic2any){
+    if(!heicLibLoading)heicLibLoading=new Promise(function(res,rej){
+      var s=document.createElement("script");
+      s.src="https://cdn.jsdelivr.net/npm/heic2any@0.0.4/dist/heic2any.min.js";
+      s.onload=res;s.onerror=function(){heicLibLoading=null;rej(new Error("cdn"))};
+      document.head.appendChild(s);
+    });
+  }
+  return (heicLibLoading||Promise.resolve()).then(function(){
+    return withTimeout(window.heic2any({blob:blob,toType:"image/jpeg",quality:0.92}),60000);
+  }).then(function(out){
+    var jpeg=Array.isArray(out)?out[0]:out;
+    if(!jpeg)throw new Error("convert");
+    return decodeViaBitmap(jpeg).catch(function(){return decodeViaObjectUrl(jpeg)});
+  });
+}
+function decodeFile(file){
+  if(!file||!file.size)return Promise.reject({reason:"empty",file:file});
+  return Promise.resolve().then(function(){return sniffType(file)}).then(function(sniffed){
+    // Trust the bytes, then a plausible image/* type, then the extension.
+    var knownType=sniffed||(/^image\//.test(file.type||"")?file.type:"");
+    var blob=(knownType&&file.type!==knownType)?new Blob([file],{type:knownType}):file;
+    var attempts=[
+      function(){return decodeViaBitmap(blob)},
+      function(){return decodeViaObjectUrl(blob)},
+      function(){return decodeViaDataUrl(blob,knownType)}
+    ];
+    if(knownType==="image/heic"||knownType==="image/heif")
+      attempts.push(function(){return decodeHeicViaConverter(blob)});
+    var chain=Promise.reject(new Error("start"));
+    attempts.forEach(function(attempt){
+      chain=chain.catch(function(){return attempt()});
+    });
+    return chain.then(function(img){
+      var w=img.naturalWidth||img.width,h=img.naturalHeight||img.height;
+      if(!w||!h)throw {reason:"decode",file:file,knownType:knownType};
+      return {img:img,knownType:knownType};
+    },function(){
+      throw {reason:knownType?"decode":"unknown",file:file,knownType:knownType};
+    });
+  });
+}
+function imageToRecord(img,folder,order){
+  var iw=img.naturalWidth||img.width,ih=img.naturalHeight||img.height;
+  var MAX=2000,sc=Math.min(1,MAX/Math.max(iw,ih));
+  var w=Math.max(1,Math.round(iw*sc)),h=Math.max(1,Math.round(ih*sc));
+  var c=document.createElement("canvas");c.width=w;c.height=h;
+  c.getContext("2d").drawImage(img,0,0,w,h);
+  var dataUrl=c.toDataURL("image/jpeg",0.88);
+  if(!dataUrl||dataUrl.length<100)throw new Error("encode");
+  return {id:uid(),folder:folder,dataUrl:dataUrl,w:w,h:h,ocr:"",created:Date.now(),order:order};
+}
+function currentFolder(){
+  var v=$("folderInput").value.trim(); return v||"المجلد الافتراضي";
+}
+function inAppPreviewLikely(){
+  // iPhone/iPad webviews (WhatsApp, Files preview…) usually lack the Safari token.
+  return /iPhone|iPad|iPod/.test(navigator.userAgent)&&!/Safari\//.test(navigator.userAgent);
+}
+function failureHint(fail){
+  var safariTip="افتح ملف التطبيق في Safari مباشرة (لا داخل معاينة واتساب أو «الملفات») ثم اختر الصورة من «الصور»؛ عندها يحوّلها آيفون تلقائياً إلى صيغة يقرأها التطبيق.";
+  if(fail.reason==="empty")
+    return "وصل الملف فارغاً أو غير قابل للقراءة من هذا المتصفح. "+safariTip;
+  if(fail.knownType==="image/heic"||fail.knownType==="image/heif")
+    return "الصورة بصيغة HEIC ولم يستطع هذا المتصفح فكّ ترميزها. "+safariTip;
+  if(fail.reason==="unknown")
+    return "لم تُقرأ كصورة (نوعها غير معروف لهذا المتصفح). "+safariTip;
+  return "لم يستطع هذا المتصفح فكّ ترميزها"+(inAppPreviewLikely()?" — ويبدو أنك داخل معاينة تطبيق آخر":"")+". "+safariTip;
+}
+function importFiles(files){
+  if(!files||!files.length)return Promise.resolve();
+  var folder=currentFolder();
+  var base=pages.reduce(function(m,p){return Math.max(m,p.order)},0);
+  // Copy the File objects now; the input is only cleared after importing,
+  // so iOS cannot invalidate them mid-read.
+  var list=Array.prototype.slice.call(files),done=0,saveFailed=0,failures=[];
+  toast("جارٍ إضافة "+list.length+" صفحة…",false,true);
+  var chain=Promise.resolve();
+  list.forEach(function(f,i){
+    chain=chain.then(function(){
+      return decodeFile(f).then(function(decoded){
+        var rec;
+        try{rec=imageToRecord(decoded.img,folder,base+i+1)}
+        finally{
+          if(decoded.img.__revoke)decoded.img.__revoke();
+          if(decoded.img.close)decoded.img.close();
+        }
+        pages.push(rec); done++;
+        return persist(rec).then(function(saved){if(!saved)saveFailed++});
+      }).catch(function(err){
+        failures.push(err&&err.reason?err:{reason:"decode",file:f,knownType:""});
+      });
+    });
+  });
+  return chain.then(function(){
+    pages.sort(function(a,b){return a.order-b.order});
+    if(done)filter=folder;
+    render();
+    if(done){
+      var msg="أُضيفت "+done+" صفحة إلى مجلد «"+folder+"»";
+      if(failures.length)msg+="، وتعذّرت "+failures.length+": "+failureHint(failures[0]);
+      else if(saveFailed)msg+="، لكن لم تُحفظ على الجهاز (مساحة التخزين؟) — صدّرها PDF قبل إغلاق الصفحة.";
+      else msg+=".";
+      toast(msg,!!failures.length||!!saveFailed);
+    }else{
+      var f0=failures[0]||{reason:"decode",file:null,knownType:""};
+      var name=f0.file&&f0.file.name?" («"+f0.file.name+"»)":"";
+      toast("تعذّرت إضافة الصور"+name+" — "+failureHint(f0),true);
+    }
+  });
+}
+$("camBtn").onclick=function(){$("camInput").click()};
+$("impBtn").onclick=function(){$("fileInput").click()};
+$("camInput").onchange=function(e){var input=e.target;
+  importFiles(input.files).then(function(){input.value=""})};
+$("fileInput").onchange=function(e){var input=e.target;
+  importFiles(input.files).then(function(){input.value=""})};
+
+/* ---------- Grid ---------- */
+function folders(){
+  var m={}; pages.forEach(function(p){m[p.folder]=(m[p.folder]||0)+1});
+  return Object.keys(m).sort().map(function(f){return{name:f,count:m[f]}});
+}
+function visible(){
+  return pages.filter(function(p){return filter==="__all__"||p.folder===filter});
+}
+function render(){
+  var fs=folders();
+  if(filter!=="__all__"&&!fs.some(function(f){return f.name===filter}))filter="__all__";
+  var chips='<button type="button" class="chip'+(filter==="__all__"?" on":"")+'" data-f="__all__">كل الصفحات <span class="n">('+pages.length+')</span></button>';
+  fs.forEach(function(f){
+    chips+='<button type="button" class="chip'+(filter===f.name?" on":"")+'" data-f="'+esc(f.name)+'">'+esc(f.name)+' <span class="n">('+f.count+')</span></button>';
+  });
+  $("chips").innerHTML=chips;
+  Array.prototype.forEach.call($("chips").children,function(b){
+    b.onclick=function(){filter=b.getAttribute("data-f");render()};
+  });
+  $("folderList").innerHTML=fs.map(function(f){return '<option value="'+esc(f.name)+'">'}).join("");
+  var vis=visible();
+  $("pagesTitle").textContent="صفحاتي ("+vis.length+(filter==="__all__"?"":" في «"+filter+"»")+")";
+  $("empty").hidden=vis.length>0;
+  var selCount=Object.keys(selected).filter(function(id){return selected[id]}).length;
+  $("selInfo").textContent=selCount?("محدّد: "+selCount+" صفحة"):"";
+  $("grid").innerHTML=vis.map(function(p,i){
+    return '<article class="card'+(selected[p.id]?" sel":"")+'" data-id="'+p.id+'">'
+      +'<div class="thumbwrap" style="position:relative">'
+      +'<button type="button" class="thumb" data-act="open" aria-label="فتح الصفحة '+(i+1)+' للتحرير">'
+      +'<img src="'+p.dataUrl+'" alt="صفحة ممسوحة '+(i+1)+' من مجلد '+esc(p.folder)+'">'
+      +'<span class="pageno">صفحة '+(i+1)+'</span></button>'
+      +'<button type="button" class="check" data-act="sel" aria-label="تحديد الصفحة '+(i+1)+'">'+(selected[p.id]?"✓":"")+'</button>'
+      +'</div>'
+      +'<div class="meta"><b>'+esc(p.folder)+'</b>'+(p.ocr?' · فيه نص مستخرج':'')+'</div>'
+      +'<div class="tools">'
+      +'<button type="button" data-act="earlier" aria-label="تقديم الصفحة">تقديم ↑</button>'
+      +'<button type="button" data-act="later" aria-label="تأخير الصفحة">تأخير ↓</button>'
+      +'<button type="button" class="del" data-act="del">حذف</button>'
+      +'</div></article>';
+  }).join("");
+  Array.prototype.forEach.call($("grid").querySelectorAll("[data-act]"),function(btn){
+    btn.onclick=function(){
+      var card=btn.closest(".card"),id=card.getAttribute("data-id"),act=btn.getAttribute("data-act");
+      if(act==="open")openEditor(id);
+      else if(act==="sel"){selected[id]=!selected[id];render()}
+      else if(act==="earlier")move(id,-1);
+      else if(act==="later")move(id,1);
+      else if(act==="del"){
+        if(btn.classList.contains("arm")){
+          pages=pages.filter(function(p){return p.id!==id}); delete selected[id];
+          idb("delete",id).catch(function(){}); render(); toast("حُذفت الصفحة.");
+        }else{btn.classList.add("arm");btn.textContent="تأكيد الحذف؟";
+          setTimeout(function(){if(btn.isConnected){btn.classList.remove("arm");btn.textContent="حذف"}},3000)}
+      }
+    };
+  });
+}
+function move(id,dir){
+  var vis=visible(),i=vis.findIndex(function(p){return p.id===id}),j=i+dir;
+  if(i<0||j<0||j>=vis.length){toast(dir<0?"هذه أول صفحة.":"هذه آخر صفحة.");return}
+  var a=vis[i],b=vis[j],t=a.order;a.order=b.order;b.order=t;
+  pages.sort(function(x,y){return x.order-y.order});
+  persist(a);persist(b);render();
+}
+$("selAllBtn").onclick=function(){visible().forEach(function(p){selected[p.id]=true});render()};
+$("selNoneBtn").onclick=function(){selected={};render()};
+</script>
+<script>
+/* ---------- Editor ---------- */
+var ed={id:null,original:null,mode:null,brushKind:null,autoSaved:false};
+var cv=$("edCanvas"),ctx=cv.getContext("2d",{willReadFrequently:true});
+function pageById(id){return pages.find(function(p){return p.id===id})}
+function openEditor(id){
+  var p=pageById(id); if(!p)return;
+  ed.id=id; ed.original=p.dataUrl; ed.autoSaved=false; setMode(null);
+  $("edTitle").textContent="تحرير — "+p.folder;
+  $("ocrText").value=p.ocr||"";
+  loadImage(p.dataUrl).then(function(img){
+    cv.width=img.naturalWidth; cv.height=img.naturalHeight;
+    ctx.drawImage(img,0,0);
+    $("editor").classList.add("open");
+    $("editor").scrollTop=0;
+    document.body.style.overflow="hidden";
+  }).catch(function(){toast("تعذّر فتح الصفحة.",true)});
+}
+function closeEditor(){
+  if(window.speechSynthesis)speechSynthesis.cancel();
+  setMode(null);
+  $("editor").classList.remove("open");
+  document.body.style.overflow="";
+  ed.id=null;
+}
+$("edClose").onclick=closeEditor;
+function saveEditorPage(){
+  var p=pageById(ed.id); if(!p)return Promise.resolve(false);
+  p.dataUrl=cv.toDataURL("image/jpeg",0.9); p.w=cv.width; p.h=cv.height;
+  p.ocr=$("ocrText").value;
+  return persist(p).then(function(saved){render();return saved});
+}
+$("edRestore").onclick=function(){
+  if(!ed.original)return;
+  loadImage(ed.original).then(function(img){
+    cv.width=img.naturalWidth;cv.height=img.naturalHeight;ctx.drawImage(img,0,0);
+    setMode(null);
+    if(ed.autoSaved){
+      // Flattening auto-saved, so restoring must auto-save too, otherwise
+      // the flattened version would still be what PDF export uses.
+      ed.autoSaved=false;
+      saveEditorPage().then(function(saved){
+        toast(saved?"استُرجعت الصورة الأصلية وحُفظت.":"استُرجعت الصورة الأصلية، لكن تعذّر حفظها — اضغط «حفظ».",!saved);
+      });
+    }else toast("استُرجعت الصورة الأصلية (لم تُحفظ بعد).");
+  });
+};
+$("edSave").onclick=function(){
+  if(!pageById(ed.id))return;
+  saveEditorPage().then(function(saved){
+    if(saved){toast("حُفظت الصفحة.");closeEditor()}
+    else toast("تعذّر حفظ الصفحة على الجهاز — قد تكون مساحة التخزين ممتلئة.",true);
+  });
+};
+function setMode(mode){
+  ed.mode=mode;
+  $("cornerLayer").style.display=mode==="perspective"?"block":"none";
+  $("perspBar").classList.toggle("show",mode==="perspective");
+  $("brushCanvas").style.display=mode==="brush"?"block":"none";
+  $("brushBar").classList.toggle("show",mode==="brush");
+  $("perspBtn").classList.toggle("on",mode==="perspective");
+  $("eraserBtn").classList.toggle("on",mode==="brush"&&ed.brushKind==="eraser");
+  $("penBtn").classList.toggle("on",mode==="brush"&&ed.brushKind==="pen");
+}
+
+/* Pixel filters */
+function mapPixels(fn){
+  var d=ctx.getImageData(0,0,cv.width,cv.height),a=d.data;
+  fn(a); ctx.putImageData(d,0,0);
+}
+function fEnhance(){mapPixels(function(a){
+  for(var i=0;i<a.length;i+=4){
+    var r=a[i],g=a[i+1],b=a[i+2],avg=(r+g+b)/3;
+    r=avg+(r-avg)*1.25; g=avg+(g-avg)*1.25; b=avg+(b-avg)*1.25;
+    a[i]=Math.max(0,Math.min(255,(r-18)*255/219));
+    a[i+1]=Math.max(0,Math.min(255,(g-18)*255/219));
+    a[i+2]=Math.max(0,Math.min(255,(b-18)*255/219));
+  }})}
+function fGray(){mapPixels(function(a){
+  for(var i=0;i<a.length;i+=4){var v=0.299*a[i]+0.587*a[i+1]+0.114*a[i+2];
+    v=Math.max(0,Math.min(255,(v-12)*255/231));a[i]=a[i+1]=a[i+2]=v}})}
+function fBW(){
+  var d=ctx.getImageData(0,0,cv.width,cv.height),a=d.data,hist=new Array(256).fill(0),i,v;
+  for(i=0;i<a.length;i+=4){v=Math.round(0.299*a[i]+0.587*a[i+1]+0.114*a[i+2]);hist[v]++}
+  var total=cv.width*cv.height,sum=0;for(i=0;i<256;i++)sum+=i*hist[i];
+  var sumB=0,wB=0,max=0,th=160;
+  for(i=0;i<256;i++){wB+=hist[i];if(!wB)continue;var wF=total-wB;if(!wF)break;
+    sumB+=i*hist[i];var mB=sumB/wB,mF=(sum-sumB)/wF,between=wB*wF*(mB-mF)*(mB-mF);
+    if(between>max){max=between;th=i}}
+  for(i=0;i<a.length;i+=4){v=(0.299*a[i]+0.587*a[i+1]+0.114*a[i+2])>th?255:0;a[i]=a[i+1]=a[i+2]=v}
+  ctx.putImageData(d,0,0);
+}
+function fSharpen(){
+  var w=cv.width,h=cv.height,src=ctx.getImageData(0,0,w,h),out=ctx.createImageData(w,h);
+  var s=src.data,o=out.data,k=[0,-1,0,-1,5,-1,0,-1,0];
+  for(var y=0;y<h;y++)for(var x=0;x<w;x++){
+    var idx=(y*w+x)*4;
+    if(x===0||y===0||x===w-1||y===h-1){o[idx]=s[idx];o[idx+1]=s[idx+1];o[idx+2]=s[idx+2];o[idx+3]=255;continue}
+    for(var c=0;c<3;c++){var acc=0,ki=0;
+      for(var dy=-1;dy<=1;dy++)for(var dx=-1;dx<=1;dx++)acc+=s[((y+dy)*w+(x+dx))*4+c]*k[ki++];
+      o[idx+c]=Math.max(0,Math.min(255,acc))}
+    o[idx+3]=255;
+  }
+  ctx.putImageData(out,0,0);
+}
+function fRotate(){
+  var t=document.createElement("canvas");t.width=cv.height;t.height=cv.width;
+  var tc=t.getContext("2d");tc.translate(t.width/2,t.height/2);tc.rotate(Math.PI/2);
+  tc.drawImage(cv,-cv.width/2,-cv.height/2);
+  cv.width=t.width;cv.height=t.height;ctx.drawImage(t,0,0);
+}
+function fSplit(){
+  var p=pageById(ed.id); if(!p)return;
+  var half=Math.floor(cv.width/2);
+  function halfCanvas(x){
+    var c=document.createElement("canvas");c.width=half;c.height=cv.height;
+    c.getContext("2d").drawImage(cv,x,0,half,cv.height,0,0,half,cv.height);return c;
+  }
+  // Arabic books: right page first, then left page.
+  var right=halfCanvas(cv.width-half),left=halfCanvas(0);
+  var mk=function(c,ord){return{id:uid(),folder:p.folder,dataUrl:c.toDataURL("image/jpeg",0.9),
+    w:c.width,h:c.height,ocr:"",created:Date.now(),order:ord}};
+  // make room right after the original
+  pages.forEach(function(q){if(q.order>p.order)q.order+=2});
+  var r1=mk(right,p.order+1),r2=mk(left,p.order+2);
+  pages.push(r1,r2);pages.sort(function(a,b){return a.order-b.order});
+  pages.forEach(persist);render();
+  toast("قُسّمت إلى صفحتين: اليمنى أولاً ثم اليسرى، وأُضيفتا بعد هذه الصفحة. يمكنك حذف الأصلية إن لم تعد تحتاجها.");
+}
+document.querySelectorAll("[data-tool]").forEach(function(btn){
+  btn.onclick=function(){
+    var t=btn.getAttribute("data-tool");
+    if(t==="enhance"){fEnhance();toast("طُبّق التحسين التلقائي. اضغط «حفظ» للاحتفاظ به.")}
+    else if(t==="gray"){fGray();toast("حُوّلت إلى رمادي. اضغط «حفظ» للاحتفاظ بها.")}
+    else if(t==="bw"){fBW();toast("حُوّلت إلى أبيض وأسود. اضغط «حفظ» للاحتفاظ بها.")}
+    else if(t==="sharpen"){fSharpen();toast("زادت الحدّة. اضغط «حفظ» للاحتفاظ بها.")}
+    else if(t==="rotate"){setMode(null);fRotate();toast("دُوّرت الصفحة. اضغط «حفظ» للاحتفاظ بها.")}
+    else if(t==="split"){setMode(null);fSplit()}
+    else if(t==="eraser"){startBrush("eraser")}
+    else if(t==="pen"){startBrush("pen")}
+    else if(t==="jpg"){
+      download(dataUrlToBlob(cv.toDataURL("image/jpeg",0.92)),"صفحة-ممسوحة.jpg")
+        .then(function(status){reportDownload(status,"صورة JPG جاهزة")});
+    }
+  };
+});
+
+/* ---------- Page flattening ----------
+   One tap: detect the page corners on a downscaled copy (contrast-based:
+   several thresholds, both polarities, largest blob, convex hull,
+   quadrilateral approximation), then warp with a homography, enhance, and
+   auto-save so PDF export uses the flattened page. When detection is not
+   confident, fall back to draggable corners pre-positioned on the best
+   candidate so the user can adjust and confirm. This is perspective
+   flattening — it does not remove paper curl near a book spine. */
+/*__PURE_DETECT_START__*/
+function detectPageCorners(img){
+  if(!img||!img.data||img.width<40||img.height<40)return null;
+  var w=img.width,h=img.height,data=img.data,n=w*h,i,x,y;
+  var gray=new Float32Array(n);
+  for(i=0;i<n;i++)gray[i]=0.299*data[i*4]+0.587*data[i*4+1]+0.114*data[i*4+2];
+  function blur(src){ // separable 3x3 box blur
+    var tmp=new Float32Array(n),out=new Float32Array(n),xx,yy,row;
+    for(yy=0;yy<h;yy++){
+      row=yy*w;
+      for(xx=0;xx<w;xx++){
+        var xm=xx>0?xx-1:0,xp=xx<w-1?xx+1:w-1;
+        tmp[row+xx]=(src[row+xm]+src[row+xx]+src[row+xp])/3;
+      }
+    }
+    for(yy=0;yy<h;yy++){
+      var ym=(yy>0?yy-1:0)*w,yp=(yy<h-1?yy+1:h-1)*w;
+      row=yy*w;
+      for(xx=0;xx<w;xx++)out[row+xx]=(tmp[ym+xx]+tmp[row+xx]+tmp[yp+xx])/3;
+    }
+    return out;
+  }
+  gray=blur(blur(gray));
+  var hist=new Array(256).fill(0),sumAll=0;
+  for(i=0;i<n;i++){var g=Math.max(0,Math.min(255,Math.round(gray[i])));hist[g]++;sumAll+=g}
+  var mean=sumAll/n,totalVar=0;
+  for(i=0;i<256;i++)totalVar+=(i-mean)*(i-mean)*hist[i];
+  totalVar/=n;
+  if(totalVar<60)return null; // near-uniform image: no page outline to find
+  // Otsu threshold + separability (eta), plus percentile thresholds so a
+  // page that differs only slightly from a bright desk can still separate.
+  var sumB=0,wB=0,bestBetween=-1,otsu=128;
+  for(i=0;i<256;i++){
+    wB+=hist[i];if(!wB)continue;
+    var wF=n-wB;if(!wF)break;
+    sumB+=i*hist[i];
+    var mB=sumB/wB,mF=(sumAll-sumB)/wF;
+    var between=wB*wF*(mB-mF)*(mB-mF)/(n*n);
+    if(between>bestBetween){bestBetween=between;otsu=i}
+  }
+  var eta=bestBetween/totalVar;
+  function percentile(p){
+    var target=n*p,acc=0;
+    for(var k=0;k<256;k++){acc+=hist[k];if(acc>=target)return k}
+    return 255;
+  }
+  var thresholds=[];
+  [otsu,Math.round(mean),percentile(.2),percentile(.4),percentile(.6),percentile(.8)]
+    .forEach(function(t){
+      if(t>4&&t<251&&!thresholds.some(function(u){return Math.abs(u-t)<5}))
+        thresholds.push(t);
+    });
+  function polygonArea(pts){
+    var a=0;
+    for(var k=0;k<pts.length;k++){
+      var p=pts[k],q=pts[(k+1)%pts.length];a+=p.x*q.y-q.x*p.y;
+    }
+    return Math.abs(a)/2;
+  }
+  function approxQuad(hull){
+    function extremeQuad(pts){
+      var idx={tl:0,tr:0,br:0,bl:0};
+      pts.forEach(function(p,k){
+        if(p.x+p.y<pts[idx.tl].x+pts[idx.tl].y)idx.tl=k;
+        if(p.x+p.y>pts[idx.br].x+pts[idx.br].y)idx.br=k;
+        if(p.x-p.y>pts[idx.tr].x-pts[idx.tr].y)idx.tr=k;
+        if(p.x-p.y<pts[idx.bl].x-pts[idx.bl].y)idx.bl=k;
+      });
+      var seen={},out=[];
+      ["tl","tr","br","bl"].forEach(function(key){
+        if(!seen[idx[key]]){seen[idx[key]]=1;out.push(pts[idx[key]])}
+      });
+      return out.length===4?out:null;
+    }
+    var per=0;
+    for(var k=0;k<hull.length;k++){
+      var p=hull[k],q=hull[(k+1)%hull.length];
+      per+=Math.hypot(p.x-q.x,p.y-q.y);
+    }
+    var aIdx=0;
+    hull.forEach(function(p,k){if(p.x+p.y<hull[aIdx].x+hull[aIdx].y)aIdx=k});
+    var bIdx=aIdx,bestD=-1;
+    hull.forEach(function(p,k){
+      var d=(p.x-hull[aIdx].x)*(p.x-hull[aIdx].x)+(p.y-hull[aIdx].y)*(p.y-hull[aIdx].y);
+      if(d>bestD){bestD=d;bIdx=k}
+    });
+    if(aIdx===bIdx)return extremeQuad(hull);
+    function chain(from,to){
+      var out=[],k=from;
+      while(true){out.push(hull[k]);if(k===to)break;k=(k+1)%hull.length}
+      return out;
+    }
+    function dp(pts,eps){ // Douglas-Peucker, index-based (no array copies)
+      if(pts.length<=2)return pts.slice();
+      var keep=new Array(pts.length).fill(false);
+      keep[0]=keep[pts.length-1]=true;
+      var stack=[[0,pts.length-1]];
+      while(stack.length){
+        var seg=stack.pop(),a=seg[0],b=seg[1];
+        if(b<=a+1)continue;
+        var first=pts[a],last=pts[b];
+        var dx=last.x-first.x,dy=last.y-first.y,len=Math.hypot(dx,dy)||1;
+        var maxD=-1,maxI=-1;
+        for(var k=a+1;k<b;k++){
+          var d=Math.abs(dy*pts[k].x-dx*pts[k].y+last.x*first.y-last.y*first.x)/len;
+          if(d>maxD){maxD=d;maxI=k}
+        }
+        if(maxD>eps){keep[maxI]=true;stack.push([a,maxI],[maxI,b])}
+      }
+      return pts.filter(function(_,k){return keep[k]});
+    }
+    var c1=chain(aIdx,bIdx),c2=chain(bIdx,aIdx);
+    var lo=0,hi=per*0.25;
+    for(var iter=0;iter<20;iter++){
+      var eps=(lo+hi)/2;
+      var quad=dp(c1,eps).slice(0,-1).concat(dp(c2,eps).slice(0,-1));
+      if(quad.length===4)return quad;
+      if(quad.length>4)lo=eps;else hi=eps;
+    }
+    return extremeQuad(hull);
+  }
+  function evaluateMask(mask){
+    // Dilate by 1px so text holes / spine shadow do not split the page.
+    var dil=new Uint8Array(n);
+    for(y=0;y<h;y++)for(x=0;x<w;x++){
+      if(!mask[y*w+x])continue;
+      for(var dy=-1;dy<=1;dy++){
+        var cy=y+dy;if(cy<0||cy>=h)continue;
+        for(var dx=-1;dx<=1;dx++){
+          var cx=x+dx;if(cx>=0&&cx<w)dil[cy*w+cx]=1;
+        }
+      }
+    }
+    var visited=new Uint8Array(n),bestPts=null,bestSize=0;
+    var stackBuf=new Int32Array(n),ptsBuf=new Int32Array(n);
+    for(i=0;i<n;i++){
+      if(!dil[i]||visited[i])continue;
+      var sp=0,pc=0;stackBuf[sp++]=i;visited[i]=1;
+      while(sp>0){
+        var idx=stackBuf[--sp];ptsBuf[pc++]=idx;
+        var px=idx%w,py=(idx/w)|0;
+        if(px>0&&dil[idx-1]&&!visited[idx-1]){visited[idx-1]=1;stackBuf[sp++]=idx-1}
+        if(px<w-1&&dil[idx+1]&&!visited[idx+1]){visited[idx+1]=1;stackBuf[sp++]=idx+1}
+        if(py>0&&dil[idx-w]&&!visited[idx-w]){visited[idx-w]=1;stackBuf[sp++]=idx-w}
+        if(py<h-1&&dil[idx+w]&&!visited[idx+w]){visited[idx+w]=1;stackBuf[sp++]=idx+w}
+      }
+      if(pc>bestSize){bestSize=pc;bestPts=ptsBuf.slice(0,pc)}
+    }
+    if(!bestPts||bestSize<n*0.07)return null;
+    // Hull candidates: row/column extremes of the blob.
+    var rowMin=new Array(h).fill(Infinity),rowMax=new Array(h).fill(-Infinity);
+    var colMin=new Array(w).fill(Infinity),colMax=new Array(w).fill(-Infinity);
+    bestPts.forEach(function(idx){
+      var px=idx%w,py=(idx/w)|0;
+      if(px<rowMin[py])rowMin[py]=px;
+      if(px>rowMax[py])rowMax[py]=px;
+      if(py<colMin[px])colMin[px]=py;
+      if(py>colMax[px])colMax[px]=py;
+    });
+    var candMap={},cand=[];
+    function addCand(px,py){
+      var key=px+","+py;
+      if(!candMap[key]){candMap[key]=1;cand.push({x:px,y:py})}
+    }
+    for(y=0;y<h;y++)if(rowMax[y]>-Infinity){addCand(rowMin[y],y);addCand(rowMax[y],y)}
+    for(x=0;x<w;x++)if(colMax[x]>-Infinity){addCand(x,colMin[x]);addCand(x,colMax[x])}
+    cand.sort(function(a,b){return a.x-b.x||a.y-b.y});
+    function cross(o,a,b){return (a.x-o.x)*(b.y-o.y)-(a.y-o.y)*(b.x-o.x)}
+    var lower=[],upper=[];
+    cand.forEach(function(p){
+      while(lower.length>=2&&cross(lower[lower.length-2],lower[lower.length-1],p)<=0)lower.pop();
+      lower.push(p);
+    });
+    for(i=cand.length-1;i>=0;i--){
+      var p=cand[i];
+      while(upper.length>=2&&cross(upper[upper.length-2],upper[upper.length-1],p)<=0)upper.pop();
+      upper.push(p);
+    }
+    var hull=lower.slice(0,-1).concat(upper.slice(0,-1));
+    if(hull.length<4)return null;
+    var quad=approxQuad(hull);
+    if(!quad||quad.length!==4)return null;
+    // Order as TL, TR, BR, BL (page assumed roughly upright in the photo).
+    var order={tl:0,tr:0,br:0,bl:0};
+    quad.forEach(function(p,k){
+      if(p.x+p.y<quad[order.tl].x+quad[order.tl].y)order.tl=k;
+      if(p.x+p.y>quad[order.br].x+quad[order.br].y)order.br=k;
+      if(p.x-p.y>quad[order.tr].x-quad[order.tr].y)order.tr=k;
+      if(p.x-p.y<quad[order.bl].x-quad[order.bl].y)order.bl=k;
+    });
+    var seenIdx={};
+    [order.tl,order.tr,order.br,order.bl].forEach(function(k){seenIdx[k]=1});
+    if(Object.keys(seenIdx).length!==4)return null;
+    var ordered=[quad[order.tl],quad[order.tr],quad[order.br],quad[order.bl]];
+    var quadArea=polygonArea(ordered),hullArea=polygonArea(hull);
+    if(quadArea<=0)return null;
+    var areaRatio=quadArea/n;
+    var fill=Math.min(1,bestSize/quadArea);
+    var hullRatio=Math.min(1,hullArea/quadArea);
+    var sides=[],minAngle=180,maxAngle=0;
+    for(i=0;i<4;i++){
+      var cur=ordered[i],nxt=ordered[(i+1)%4],prv=ordered[(i+3)%4];
+      sides.push(Math.hypot(nxt.x-cur.x,nxt.y-cur.y));
+      var v1x=prv.x-cur.x,v1y=prv.y-cur.y,v2x=nxt.x-cur.x,v2y=nxt.y-cur.y;
+      var cos=(v1x*v2x+v1y*v2y)/((Math.hypot(v1x,v1y)*Math.hypot(v2x,v2y))||1);
+      var ang=Math.acos(Math.max(-1,Math.min(1,cos)))*180/Math.PI;
+      if(ang<minAngle)minAngle=ang;
+      if(ang>maxAngle)maxAngle=ang;
+    }
+    var minSide=Math.min.apply(null,sides);
+    var xs=ordered.map(function(p){return p.x}),ys=ordered.map(function(p){return p.y});
+    var touchesAll=Math.min.apply(null,xs)<=2&&Math.max.apply(null,xs)>=w-3
+      &&Math.min.apply(null,ys)<=2&&Math.max.apply(null,ys)>=h-3;
+    // Loose gate: plausible candidate worth pre-positioning manual corners.
+    if(areaRatio<0.07||areaRatio>0.995||fill<0.38||hullRatio<0.72
+      ||minSide<Math.min(w,h)*0.16)return null;
+    var ok=areaRatio>=0.14&&areaRatio<=0.985&&fill>=0.55&&hullRatio>=0.82
+      &&minAngle>=28&&maxAngle<=152&&eta>=0.20&&!touchesAll;
+    var score=fill*2+hullRatio-Math.abs(areaRatio-0.62)*1.5-(touchesAll?1:0);
+    return {
+      corners:ordered.map(function(p){
+        return {x:Math.max(0,Math.min(1,p.x/(w-1))),
+                y:Math.max(0,Math.min(1,p.y/(h-1)))};
+      }),
+      ok:ok,areaRatio:areaRatio,fillRatio:fill,score:score
+    };
+  }
+  var best=null;
+  for(var ti=0;ti<thresholds.length;ti++){
+    var t=thresholds[ti];
+    [1,0].forEach(function(bright){
+      var mask=new Uint8Array(n);
+      for(var k=0;k<n;k++)mask[k]=(bright?gray[k]>t:gray[k]<=t)?1:0;
+      var cand=evaluateMask(mask);
+      if(!cand)return;
+      if(!best||(cand.ok&&!best.ok)
+        ||(cand.ok===best.ok&&cand.score>best.score))best=cand;
+    });
+    // Otsu (first threshold) with a confident, page-sized candidate is
+    // enough; trying every threshold would freeze the phone for seconds.
+    if(ti===0&&best&&best.ok&&best.fillRatio>=0.75
+      &&best.areaRatio>=0.30&&best.areaRatio<=0.88)break;
+  }
+  return best;
+}
+/*__PURE_DETECT_END__*/
+function defaultCorners(){
+  return [{x:.06,y:.06},{x:.94,y:.06},{x:.94,y:.94},{x:.06,y:.94}];
+}
+function detectCornersFromCanvas(){
+  var maxDim=320,scale=Math.min(1,maxDim/Math.max(cv.width,cv.height));
+  var w=Math.max(40,Math.round(cv.width*scale));
+  var h=Math.max(40,Math.round(cv.height*scale));
+  var c=document.createElement("canvas");c.width=w;c.height=h;
+  var cx=c.getContext("2d",{willReadFrequently:true});
+  cx.drawImage(cv,0,0,w,h);
+  try{return detectPageCorners(cx.getImageData(0,0,w,h))}
+  catch(e){return null}
+}
+
+/* Perspective correction: draggable corners + homography warp */
+var corners=[{x:.06,y:.06},{x:.94,y:.06},{x:.94,y:.94},{x:.06,y:.94}]; // TL TR BR BL (visual)
+function drawCorners(){
+  var layer=$("cornerLayer");
+  layer.querySelectorAll(".handle").forEach(function(h){h.remove()});
+  $("cornerPoly").setAttribute("points",corners.map(function(c){return (c.x*100)+","+(c.y*100)}).join(" "));
+  corners.forEach(function(c,i){
+    var h=document.createElement("button");h.type="button";h.className="handle";
+    h.setAttribute("aria-label","زاوية "+(i+1));
+    h.style.left=(c.x*100)+"%";h.style.top=(c.y*100)+"%";
+    h.addEventListener("pointerdown",function(e){
+      e.preventDefault();h.setPointerCapture(e.pointerId);
+      var rect=$("stage").getBoundingClientRect();
+      var mv=function(ev){
+        c.x=Math.max(0,Math.min(1,(ev.clientX-rect.left)/rect.width));
+        c.y=Math.max(0,Math.min(1,(ev.clientY-rect.top)/rect.height));
+        drawCorners();
+      };
+      var up=function(){h.removeEventListener("pointermove",mv);h.removeEventListener("pointerup",up)};
+      h.addEventListener("pointermove",mv);h.addEventListener("pointerup",up);
+    });
+    layer.appendChild(h);
+  });
+}
+function startPerspective(){
+  if(ed.mode==="perspective"){
+    toast("حرّك الزوايا الذهبية إلى أركان الصفحة الحقيقية، ثم اضغط «تطبيق التسطيح».");
+    return;
+  }
+  toast("جارٍ اكتشاف أركان الصفحة…",false,true);
+  setTimeout(function(){
+    var det=detectCornersFromCanvas();
+    corners=(det&&det.areaRatio<0.99)?det.corners:defaultCorners();
+    setMode("perspective");drawCorners();
+    toast(det
+      ?"وُضعت الزوايا الذهبية على أركان الصفحة المكتشفة — عدّلها إن لزم ثم اضغط «تطبيق التسطيح»."
+      :"حرّك الزوايا الذهبية إلى أركان الصفحة الحقيقية، ثم اضغط «تطبيق التسطيح».");
+  },40);
+}
+$("perspBtn").onclick=startPerspective;
+$("flattenBtn").onclick=function(){
+  if(ed.mode==="perspective"){applyFlatten(corners);return}
+  toast("جارٍ اكتشاف أركان الصفحة وتسطيحها…",false,true);
+  setTimeout(function(){
+    var det=detectCornersFromCanvas();
+    if(det&&det.ok){applyFlatten(det.corners);return}
+    // Not confident: show draggable corners pre-positioned on the best
+    // candidate (or a default inset) so the user adjusts and confirms.
+    corners=(det&&det.areaRatio<0.99)?det.corners:defaultCorners();
+    setMode("perspective");drawCorners();
+    toast("لم أتأكد من أركان الصفحة تلقائياً. حرّك الزوايا الذهبية إلى أركان الصفحة الحقيقية ثم اضغط «تطبيق التسطيح».");
+  },40);
+};
+$("perspCancel").onclick=function(){setMode(null)};
+function solveLinear(A,b){
+  var n=b.length,M=A.map(function(row,i){return row.concat([b[i]])});
+  for(var col=0;col<n;col++){
+    var piv=col;for(var r=col+1;r<n;r++)if(Math.abs(M[r][col])>Math.abs(M[piv][col]))piv=r;
+    if(Math.abs(M[piv][col])<1e-12)return null;
+    var tmp=M[col];M[col]=M[piv];M[piv]=tmp;
+    for(var r2=0;r2<n;r2++){if(r2===col)continue;
+      var f=M[r2][col]/M[col][col];
+      for(var c2=col;c2<=n;c2++)M[r2][c2]-=f*M[col][c2];}
+  }
+  return M.map(function(row,i){return row[n]/row[i]});
+}
+function applyWarp(normCorners){
+  var sw=cv.width,sh=cv.height;
+  var src=normCorners.map(function(c){return{x:c.x*sw,y:c.y*sh}});
+  var shoelace=0;
+  for(var i=0;i<4;i++){
+    var p=src[i],q=src[(i+1)%4];shoelace+=p.x*q.y-q.x*p.y;
+  }
+  if(Math.abs(shoelace)/2<sw*sh*0.03)return false; // corners too close together
+  function dist(a,b){return Math.hypot(a.x-b.x,a.y-b.y)}
+  var outW=Math.round(Math.max(dist(src[0],src[1]),dist(src[3],src[2])));
+  var outH=Math.round(Math.max(dist(src[0],src[3]),dist(src[1],src[2])));
+  var cap=1800,sc=Math.min(1,cap/Math.max(outW,outH));
+  outW=Math.max(50,Math.round(outW*sc));outH=Math.max(50,Math.round(outH*sc));
+  var dst=[{x:0,y:0},{x:outW-1,y:0},{x:outW-1,y:outH-1},{x:0,y:outH-1}];
+  var A=[],b=[];
+  for(i=0;i<4;i++){
+    var x=dst[i].x,y=dst[i].y,u=src[i].x,v=src[i].y;
+    A.push([x,y,1,0,0,0,-u*x,-u*y]);b.push(u);
+    A.push([0,0,0,x,y,1,-v*x,-v*y]);b.push(v);
+  }
+  var hm=solveLinear(A,b);
+  if(!hm)return false;
+  var sd=ctx.getImageData(0,0,sw,sh).data;
+  var out=document.createElement("canvas");out.width=outW;out.height=outH;
+  var octx=out.getContext("2d"),od=octx.createImageData(outW,outH),oa=od.data;
+  // Bilinear sampling of the homography, inlined: the previous per-pixel
+  // helper-function version could freeze Safari on full-size photos.
+  for(var oy=0;oy<outH;oy++){
+    var nx=hm[1]*oy+hm[2],ny=hm[4]*oy+hm[5],den=hm[7]*oy+1;
+    for(var ox=0;ox<outW;ox++){
+      var sx=nx/den,sy=ny/den;
+      nx+=hm[0];ny+=hm[3];den+=hm[6];
+      if(sx<0)sx=0;else if(sx>sw-1)sx=sw-1;
+      if(sy<0)sy=0;else if(sy>sh-1)sy=sh-1;
+      var x0=Math.floor(sx),y0=Math.floor(sy);
+      if(x0>=sw-1)x0=sw-2;
+      if(y0>=sh-1)y0=sh-2;
+      var fx=sx-x0,fy=sy-y0;
+      if(fx<0)fx=0;else if(fx>1)fx=1;
+      if(fy<0)fy=0;else if(fy>1)fy=1;
+      var i00=(y0*sw+x0)*4,i10=i00+4,i01=i00+sw*4,i11=i01+4;
+      var w00=(1-fx)*(1-fy),w10=fx*(1-fy),w01=(1-fx)*fy,w11=fx*fy;
+      var oi=(oy*outW+ox)*4;
+      oa[oi]=sd[i00]*w00+sd[i10]*w10+sd[i01]*w01+sd[i11]*w11;
+      oa[oi+1]=sd[i00+1]*w00+sd[i10+1]*w10+sd[i01+1]*w01+sd[i11+1]*w11;
+      oa[oi+2]=sd[i00+2]*w00+sd[i10+2]*w10+sd[i01+2]*w01+sd[i11+2]*w11;
+      oa[oi+3]=255;
+    }
+  }
+  octx.putImageData(od,0,0);
+  cv.width=outW;cv.height=outH;ctx.drawImage(out,0,0);
+  return true;
+}
+function applyFlatten(normCorners){
+  var pts=normCorners.map(function(c){return{x:c.x,y:c.y}});
+  toast("جارٍ تسطيح الصفحة…",false,true);
+  setTimeout(function(){
+    if(!applyWarp(pts)){
+      toast("تعذّر التسطيح — حرّك الزوايا قليلاً بحيث تحيط بالصفحة ثم حاول مجدداً.",true);
+      return;
+    }
+    fEnhance();
+    setMode(null);
+    ed.autoSaved=true;
+    // Auto-save: the flattened page is what PDF export must use, even if
+    // the user closes the editor without pressing "حفظ".
+    saveEditorPage().then(function(saved){
+      toast(saved
+        ?"سُطّحت الصفحة وحُسّنت وحُفظت، وستظهر بهذا الشكل في ملف PDF. إن لم تكن النتيجة دقيقة اضغط «استرجاع الأصل» ثم «ضبط الزوايا يدوياً»."
+        :"سُطّحت الصفحة وحُسّنت، لكن تعذّر حفظها على الجهاز — اضغط «حفظ» قبل التصدير.",!saved);
+    });
+  },40);
+}
+$("perspApply").onclick=function(){applyFlatten(corners)};
+
+/* Brush: eraser (white) / pen */
+var bc=$("brushCanvas"),bctx=bc.getContext("2d"),drawing=false,lastPt=null;
+function startBrush(kind){
+  ed.brushKind=kind;
+  bc.width=cv.width;bc.height=cv.height;
+  bctx.clearRect(0,0,bc.width,bc.height);
+  $("penColor").style.display=kind==="pen"?"":"none";
+  $("penColorLabel").style.display=kind==="pen"?"":"none";
+  setMode("brush");
+  toast(kind==="eraser"?"مرّر إصبعك فوق الأصابع أو ما تريد إخفاءه، ثم «تطبيق الرسم»."
+                       :"ارسم أو وقّع بإصبعك، ثم «تطبيق الرسم».");
+}
+function brushPoint(e){
+  var r=bc.getBoundingClientRect();
+  return{x:(e.clientX-r.left)*bc.width/r.width,y:(e.clientY-r.top)*bc.height/r.height,scale:bc.width/r.width};
+}
+bc.addEventListener("pointerdown",function(e){
+  e.preventDefault();bc.setPointerCapture(e.pointerId);drawing=true;lastPt=brushPoint(e);
+});
+bc.addEventListener("pointermove",function(e){
+  if(!drawing)return;
+  var pt=brushPoint(e);
+  bctx.strokeStyle=ed.brushKind==="eraser"?"#ffffff":$("penColor").value;
+  bctx.lineWidth=Number($("brushSize").value)*pt.scale;
+  bctx.lineCap="round";bctx.lineJoin="round";
+  bctx.beginPath();bctx.moveTo(lastPt.x,lastPt.y);bctx.lineTo(pt.x,pt.y);bctx.stroke();
+  lastPt=pt;
+});
+["pointerup","pointercancel"].forEach(function(ev){
+  bc.addEventListener(ev,function(){drawing=false})});
+$("brushClear").onclick=function(){bctx.clearRect(0,0,bc.width,bc.height)};
+$("brushCancel").onclick=function(){setMode(null)};
+$("brushApply").onclick=function(){
+  ctx.drawImage(bc,0,0);setMode(null);
+  toast("طُبّق الرسم. اضغط «حفظ» للاحتفاظ به.");
+};
+</script>
+<script>
+/* ---------- OCR (Tesseract.js from CDN, loaded on demand) ---------- */
+var tesseractLoading=null;
+function loadTesseract(){
+  if(window.Tesseract)return Promise.resolve();
+  if(tesseractLoading)return tesseractLoading;
+  tesseractLoading=new Promise(function(res,rej){
+    var s=document.createElement("script");
+    s.src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js";
+    s.onload=res;s.onerror=function(){tesseractLoading=null;rej(new Error("cdn"))};
+    document.head.appendChild(s);
+  });
+  return tesseractLoading;
+}
+$("ocrBtn").onclick=function(){
+  var btn=this;btn.disabled=true;
+  toast("جارٍ تحميل محرّك استخراج النص… (يحتاج إنترنت أول مرة)",false,true);
+  withTimeout(loadTesseract(),60000).then(function(){
+    return Tesseract.recognize(cv,"ara+fra+eng",{logger:function(m){
+      if(m.status==="recognizing text")
+        toast("جارٍ استخراج النص… "+Math.round(m.progress*100)+"٪",false,true);
+      else if(m.status&&m.status.indexOf("loading")>-1)
+        toast("جارٍ تحميل بيانات اللغات (عربي/فرنسي/إنجليزي)…",false,true);
+    }});
+  }).then(function(result){
+    var text=(result.data.text||"").trim();
+    $("ocrText").value=text;
+    var p=pageById(ed.id);
+    if(p){p.ocr=text;persist(p);render()}
+    toast(text?"استُخرج النص وحُفظ مع الصفحة. راجعه وعدّله عند الحاجة."
+              :"لم يُعثر على نص واضح — جرّب «تحسين تلقائي» أو صورة أوضح.",!text);
+  }).catch(function(){
+    toast("تعذّر استخراج النص. تأكد من الاتصال بالإنترنت (مطلوب أول مرة) ثم حاول مجدداً.",true);
+  }).then(function(){btn.disabled=false});
+};
+$("copyBtn").onclick=function(){
+  var t=$("ocrText").value;
+  if(!t.trim()){toast("لا يوجد نص لنسخه بعد.",true);return}
+  function done(){toast("نُسخ النص. الصقه أينما تريد.")}
+  if(navigator.clipboard&&navigator.clipboard.writeText)
+    navigator.clipboard.writeText(t).then(done,function(){fallback()});
+  else fallback();
+  function fallback(){$("ocrText").select();try{document.execCommand("copy");done()}
+    catch(e){toast("حدّد النص يدوياً ثم انسخه.",true)}}
+};
+$("txtBtn").onclick=function(){
+  var t=$("ocrText").value;
+  if(!t.trim()){toast("لا يوجد نص لتنزيله بعد.",true);return}
+  download(new Blob(["\ufeff"+t],{type:"text/plain;charset=utf-8"}),"نص-الصفحة.txt")
+    .then(function(status){reportDownload(status,"ملف TXT جاهز")});
+};
+$("docBtn").onclick=function(){
+  var t=$("ocrText").value;
+  if(!t.trim()){toast("لا يوجد نص لتنزيله بعد.",true);return}
+  var html='<html xmlns:o="urn:schemas-microsoft-com:office:office" '
+    +'xmlns:w="urn:schemas-microsoft-com:office:word"><head><meta charset="utf-8"></head>'
+    +'<body dir="rtl" style="font-family:Arial;font-size:14pt;line-height:1.9">'
+    +t.split(/\n+/).map(function(par){return "<p>"+esc(par)+"</p>"}).join("")
+    +"</body></html>";
+  download(new Blob(["\ufeff"+html],{type:"application/msword"}),"نص-الصفحة.doc")
+    .then(function(status){reportDownload(status,"ملف Word جاهز")});
+};
+$("speakBtn").onclick=function(){
+  var t=$("ocrText").value.trim();
+  if(!t){toast("لا يوجد نص لقراءته بعد.",true);return}
+  if(!window.speechSynthesis){toast("القراءة الصوتية غير متاحة في هذا المتصفح.",true);return}
+  speechSynthesis.cancel();
+  var arabic=(t.match(/[\u0600-\u06FF]/g)||[]).length;
+  var latin=(t.match(/[A-Za-zÀ-ÿ]/g)||[]).length;
+  var lang=arabic>=latin?"ar-SA":(/[àâäéèêëîïôöùûüç]/i.test(t)?"fr-FR":"en-US");
+  var u=new SpeechSynthesisUtterance(t);u.lang=lang;u.rate=0.95;
+  u.onerror=function(){toast("تعذّرت القراءة الصوتية على هذا الجهاز.",true)};
+  var voice=speechSynthesis.getVoices().find(function(v){return v.lang&&v.lang.indexOf(lang.slice(0,2))===0});
+  if(voice)u.voice=voice;
+  speechSynthesis.speak(u);
+  toast("تُقرأ الصفحة الآن…");
+};
+$("stopSpeakBtn").onclick=function(){
+  if(window.speechSynthesis)speechSynthesis.cancel();toast("توقفت القراءة.");
+};
+
+/* ---------- PDF export (real multi-page PDF, JPEG pages embedded) ---------- */
+function jpegBytes(dataUrl){
+  var b=atob(dataUrl.split(",")[1]),u=new Uint8Array(b.length);
+  for(var i=0;i<b.length;i++)u[i]=b.charCodeAt(i);
+  return u;
+}
+function buildPDF(list){
+  var enc=new TextEncoder(),chunks=[],len=0,offsets={};
+  function push(x){var u=typeof x==="string"?enc.encode(x):x;chunks.push(u);len+=u.length}
+  function obj(n,body){offsets[n]=len;push(n+" 0 obj\n");push(body);push("\nendobj\n")}
+  push("%PDF-1.4\n");
+  var pageObjNums=list.map(function(_,i){return 3+i*3});
+  obj(1,"<< /Type /Catalog /Pages 2 0 R >>");
+  obj(2,"<< /Type /Pages /Kids ["+pageObjNums.map(function(n){return n+" 0 R"}).join(" ")
+        +"] /Count "+list.length+" >>");
+  list.forEach(function(p,i){
+    var pageN=3+i*3,contentN=pageN+1,imageN=pageN+2;
+    var W=595,H=Math.round(595*p.h/p.w);
+    if(H>842){H=842;W=Math.round(842*p.w/p.h)}
+    obj(pageN,"<< /Type /Page /Parent 2 0 R /MediaBox [0 0 "+W+" "+H+"] "
+      +"/Resources << /XObject << /Im0 "+imageN+" 0 R >> >> /Contents "+contentN+" 0 R >>");
+    var content="q "+W+" 0 0 "+H+" 0 0 cm /Im0 Do Q";
+    obj(contentN,"<< /Length "+content.length+" >>\nstream\n"+content+"\nendstream");
+    var bytes=jpegBytes(p.dataUrl);
+    offsets[imageN]=len;
+    push(imageN+" 0 obj\n<< /Type /XObject /Subtype /Image /Width "+p.w+" /Height "+p.h
+      +" /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length "+bytes.length
+      +" >>\nstream\n");
+    push(bytes);push("\nendstream\nendobj\n");
+  });
+  var total=3+list.length*3,xrefPos=len;
+  var xref="xref\n0 "+total+"\n0000000000 65535 f \n";
+  for(var n=1;n<total;n++)xref+=String(offsets[n]).padStart(10,"0")+" 00000 n \n";
+  push(xref+"trailer\n<< /Size "+total+" /Root 1 0 R >>\nstartxref\n"+xrefPos+"\n%%EOF");
+  return new Blob(chunks,{type:"application/pdf"});
+}
+function exportPDF(list,label){
+  if(!list.length){toast("لا توجد صفحات للتصدير.",true);return}
+  try{
+    var name=(filter!=="__all__"&&label==="visible"?filter:"صفحات-ممسوحة")+".pdf";
+    download(buildPDF(list),name).then(function(status){
+      reportDownload(status,"ملف PDF جاهز: "+list.length+" صفحة، بلا علامة مائية");
+    });
+  }catch(e){toast("تعذّر إنشاء ملف PDF.",true)}
+}
+$("pdfVisibleBtn").onclick=function(){exportPDF(visible(),"visible")};
+$("pdfSelBtn").onclick=function(){
+  var list=pages.filter(function(p){return selected[p.id]});
+  if(!list.length){toast("حدّد صفحة واحدة على الأقل أولاً (الدائرة على الصورة).",true);return}
+  exportPDF(list,"selected");
+};
+
+/* ---------- Init ---------- */
+idb("getAll").then(function(all){
+  pages=(all||[]).sort(function(a,b){return a.order-b.order});
+  render();
+  if(pages.length)toast("مرحباً بعودتك — لديك "+pages.length+" صفحة محفوظة على هذا الجهاز.");
+}).catch(function(){
+  render();
+  toast("الحفظ على الجهاز غير متاح في هذا المتصفح؛ الصفحات ستبقى ما دامت الصفحة مفتوحة.",true);
+});
+</script>
+</body>
+</html>
